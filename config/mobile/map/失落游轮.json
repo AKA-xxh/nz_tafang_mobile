@@ -1,0 +1,1011 @@
+{
+  "map_name": "失落游轮",
+  "difficulty": "炼狱",
+  "boss_name": "机械章鱼王",
+  "on_failure": "continue",
+  "final_wave": 9,
+  "level": 0,
+  "repeat_count": 1,
+  "traps": [
+    {
+      "slot": 1,
+      "name": "净水大炮",
+      "category": "地面"
+    },
+    {
+      "slot": 2,
+      "name": "自修复磁暴塔",
+      "category": "地面"
+    },
+    {
+      "slot": 3,
+      "name": "防空导弹",
+      "category": "地面"
+    },
+    {
+      "slot": 4,
+      "name": "天网陷阱",
+      "category": "墙壁"
+    }
+  ],
+  "character_actions": [
+    {
+      "key": "w",
+      "duration": 1500
+    },
+    {
+      "key": "s",
+      "duration": 2000
+    }
+  ],
+  "waves": [
+{
+  "wave": 1,
+  "buildings": [
+    {
+      "slot": 4,
+      "map_x": 833,
+      "map_y": 263,
+      "scrolls": [
+        {
+          "direction": "up",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "map_x": 1067,
+      "map_y": 263,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 4,
+      "map_x": 834,
+      "map_y": 344,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1066,
+      "map_y": 344,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 835,
+      "map_y": 423,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1067,
+      "map_y": 421,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 834,
+      "map_y": 502,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1067,
+      "map_y": 501,
+      "scrolls": [],
+      "place_delay": 8000
+    }
+  ]
+},
+{
+  "wave": 2,
+  "buildings": [
+    {
+      "slot": 2,
+      "map_x": 871,
+      "map_y": 122,
+      "scrolls": [
+        {
+          "direction": "down_half",
+          "times": 1
+        }
+      ],
+      "finish": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1031,
+      "map_y": 124,
+      "scrolls": []
+    },
+    {
+      "slot": 3,
+      "map_x": 754,
+      "map_y": 368,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 832,
+      "map_y": 366,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1069,
+      "map_y": 364,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1150,
+      "map_y": 365,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 752,
+      "map_y": 445,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 833,
+      "map_y": 442,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1069,
+      "map_y": 444,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1151,
+      "map_y": 442,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 672,
+      "map_y": 164,
+      "scrolls": [
+        {
+          "direction": "left",
+          "times": 1
+        },
+        {
+          "direction": "down",
+          "times": 1
+        }
+      ],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 753,
+      "map_y": 168,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 676,
+      "map_y": 246,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 753,
+      "map_y": 245,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1150,
+      "map_y": 166,
+      "scrolls": [
+        {
+          "direction": "right",
+          "times": 2
+        }
+      ],
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1232,
+      "map_y": 167,
+      "scrolls": [],
+      "place_delay": 7000,
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1149,
+      "map_y": 242,
+      "scrolls": [],
+      "place_delay": 5000,
+      "double_click": true
+    },
+    {
+      "slot": 3,
+      "map_x": 1229,
+      "map_y": 245,
+      "scrolls": [],
+      "place_delay": 4000,
+      "double_click": true
+    }
+  ]
+},
+{
+  "wave": 3,
+  "buildings": [
+    {
+      "slot": 1,
+      "map_x": 1392,
+      "map_y": 825,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 1,
+      "map_x": 520,
+      "map_y": 834,
+      "scrolls": [
+        {
+          "direction": "left",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1077,
+      "map_y": 61,
+      "scrolls": [
+        {
+          "direction": "down",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1234,
+      "map_y": 56,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1394,
+      "map_y": 199,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1394,
+      "map_y": 360,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1232,
+      "map_y": 517,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1077,
+      "map_y": 518,
+      "scrolls": [],
+      "place_delay": 10000
+    }
+  ]
+},
+{
+  "wave": 4,
+  "clear_traps": [
+    2,
+    4
+  ],
+  "select_traps": [
+    {
+      "slot": 2,
+      "name": "自修复磁暴塔",
+      "category": "地面"
+    },
+    {
+      "slot": 4,
+      "name": "天启陷阱",
+      "category": "地面"
+    }
+  ],
+  "upgrades": [
+    {
+      "slot": 1,
+      "times": 1
+    },
+    {
+      "slot": 2,
+      "times": 1
+    }
+  ],
+  "buildings": [
+    {
+      "slot": 1,
+      "map_x": 919,
+      "map_y": 518,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 916,
+      "map_y": 358,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 2,
+      "map_x": 913,
+      "map_y": 200,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 995,
+      "map_y": 203,
+      "scrolls": [
+        {
+          "direction": "right",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "map_x": 998,
+      "map_y": 361,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 838,
+      "map_y": 58,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 679,
+      "map_y": 46,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 519,
+      "map_y": 200,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 521,
+      "map_y": 356,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 678,
+      "map_y": 519,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 839,
+      "map_y": 517,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 997,
+      "map_y": 517,
+      "scrolls": [],
+      "place_delay": 20000
+    }
+  ]
+},
+{
+  "wave": 5,
+  "upgrades": [
+    {
+      "slot": 1,
+      "times": 1
+    },
+    {
+      "slot": 2,
+      "times": 1
+    }
+  ],
+  "buildings": [
+    {
+      "slot": 4,
+      "map_x": 1395,
+      "map_y": 46,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 4,
+      "map_x": 834,
+      "map_y": 196,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 837,
+      "map_y": 355,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1077,
+      "map_y": 355,
+      "scrolls": [
+        {
+          "direction": "left",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "map_x": 1078,
+      "map_y": 198,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 521,
+      "map_y": 35,
+      "scrolls": [],
+      "place_delay": 15000
+    }
+  ]
+},
+{
+  "wave": 6,
+  "upgrades": [
+    {
+      "slot": 1,
+      "times": 1
+    },
+    {
+      "slot": 2,
+      "times": 1
+    },
+    {
+      "slot": 4,
+      "times": 2
+    }
+  ],
+  "buildings": []
+},
+{
+  "wave": 7,
+  "clear_traps": [
+    2
+  ],
+  "select_traps": [
+    {
+      "slot": 2,
+      "name": "自修复磁暴塔",
+      "category": "地面"
+    }
+  ],
+  "upgrades": [
+    {
+      "slot": 3,
+      "times": 1
+    },
+    {
+      "slot": 4,
+      "times": 1
+    }
+  ],
+  "buildings": [
+    {
+      "slot": 2,
+      "map_x": 914,
+      "map_y": 359,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 2,
+      "map_x": 757,
+      "map_y": 360,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 757,
+      "map_y": 202,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 916,
+      "map_y": 201,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 755,
+      "map_y": 68,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 915,
+      "map_y": 61,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 992,
+      "map_y": 60,
+      "scrolls": [
+        {
+          "direction": "right",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "map_x": 992,
+      "map_y": 202,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 993,
+      "map_y": 358,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1152,
+      "map_y": 360,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1152,
+      "map_y": 202,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1154,
+      "map_y": 66,
+      "scrolls": []
+    }
+  ]
+},
+{
+  "wave": 8,
+  "clear_traps": [
+    2
+  ],
+  "select_traps": [
+    {
+      "slot": 2,
+      "name": "自修复磁暴塔",
+      "category": "地面"
+    }
+  ],
+  "upgrades": [
+    {
+      "slot": 3,
+      "times": 1
+    }
+  ],
+  "buildings": [
+    {
+      "slot": 2,
+      "map_x": 992,
+      "map_y": 202,
+      "scrolls": [],
+      "finish": true
+    },
+    {
+      "slot": 2,
+      "map_x": 993,
+      "map_y": 358,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1152,
+      "map_y": 360,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1152,
+      "map_y": 202,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1154,
+      "map_y": 66,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 914,
+      "map_y": 359,
+      "scrolls": [
+        {
+          "direction": "left",
+          "times": 2
+        }
+      ]
+    },
+    {
+      "slot": 2,
+      "map_x": 757,
+      "map_y": 360,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 757,
+      "map_y": 202,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 916,
+      "map_y": 201,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 755,
+      "map_y": 68,
+      "scrolls": []
+    }
+  ]
+},
+{
+  "wave": 9,
+  "clear_all": true,
+  "select_traps": [
+    {
+      "slot": 1,
+      "name": "净水大炮",
+      "category": "地面"
+    },
+    {
+      "slot": 2,
+      "name": "自修复磁暴塔",
+      "category": "地面"
+    }
+  ],
+  "buildings": [
+    {
+      "slot": 1,
+      "map_x": 1792,
+      "map_y": 717,
+      "scrolls": [
+        {
+          "direction": "up",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1154,
+      "map_y": 480,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1155,
+      "map_y": 318,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1356,
+      "map_y": 436,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1156,
+      "map_y": 158,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1156,
+      "map_y": 41,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1356,
+      "map_y": 421,
+      "scrolls": [
+        {
+          "direction": "up_half",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1356,
+      "map_y": 264,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1353,
+      "map_y": 101,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1154,
+      "map_y": 335,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1161,
+      "map_y": 178,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1153,
+      "map_y": 51,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 994,
+      "map_y": 419,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1156,
+      "map_y": 358,
+      "scrolls": [
+        {
+          "direction": "up_half",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1313,
+      "map_y": 201,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1470,
+      "map_y": 201,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1632,
+      "map_y": 205,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1788,
+      "map_y": 205,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1790,
+      "map_y": 401,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 955,
+      "map_y": 199,
+      "scrolls": [
+        {
+          "direction": "right",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1115,
+      "map_y": 199,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1274,
+      "map_y": 203,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1434,
+      "map_y": 204,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1591,
+      "map_y": 200,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 956,
+      "map_y": 398,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1117,
+      "map_y": 397,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1750,
+      "map_y": 361,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1751,
+      "map_y": 518,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1752,
+      "map_y": 681,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1749,
+      "map_y": 810,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1550,
+      "map_y": 599,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1550,
+      "map_y": 759,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 876,
+      "map_y": 55,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1035,
+      "map_y": 58,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1552,
+      "map_y": 421,
+      "scrolls": [
+        {
+          "direction": "down_half",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1752,
+      "map_y": 502,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1753,
+      "map_y": 660,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1750,
+      "map_y": 816,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1550,
+      "map_y": 438,
+      "scrolls": [
+        {
+          "direction": "down_half",
+          "times": 1
+        }
+      ]
+    },
+    {
+      "slot": 1,
+      "map_x": 1750,
+      "map_y": 479,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 956,
+      "map_y": 717,
+      "scrolls": []
+    },
+    {
+      "slot": 1,
+      "map_x": 1114,
+      "map_y": 716,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 916,
+      "map_y": 422,
+      "scrolls": [
+        {
+          "direction": "right",
+          "times": 1
+        },
+        {
+          "direction": "up_half",
+          "times": 1
+        }
+      ]
+    }
+  ]
+}
+  ]
+}

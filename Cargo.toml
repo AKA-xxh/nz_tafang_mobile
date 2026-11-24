@@ -1,0 +1,43 @@
+[package]
+name = "nz_td_mobile"
+version = "0.1.0"
+edition = "2021"
+description = "《逆战：未来》塔防模式手游自动化脚本（ADB 控制）"
+authors = ["admin"]
+readme = "README.md"
+
+[dependencies]
+# Windows API：全局停止热键、雷电模拟器窗口抓图
+winapi = { version = "0.3", features = [
+    "winuser",
+    "wingdi",
+    "errhandlingapi",
+    "minwindef",
+    "windef",
+] }
+
+# 图形界面
+eframe = "0.29"
+egui = "0.29"
+
+# 图像处理：截图缩放、裁剪
+image = "0.25"
+
+# 配置解析
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# 错误处理
+thiserror = "2"
+
+# 日志
+log = "0.4"
+env_logger = "0.11"
+
+# 时间与随机
+chrono = "0.4"
+rand = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = true

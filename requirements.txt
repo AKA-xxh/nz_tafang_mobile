@@ -1,0 +1,6 @@
+rapidocr-onnxruntime
+paddleocr
+paddlepaddle
+pyautogui
+Pillow
+numpy

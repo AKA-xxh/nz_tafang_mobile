@@ -1,0 +1,4 @@
+# 让编译出的 exe 自带 C/C++ 运行库（静态链接 CRT）
+# 效果：目标电脑无需预装 Visual C++ 运行库（vcredist），双击 exe 即可运行
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
