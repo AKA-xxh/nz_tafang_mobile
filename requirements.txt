@@ -1,4 +1,3 @@
-rapidocr-onnxruntime
 paddleocr
 paddlepaddle
 pyautogui

@@ -36,10 +36,7 @@
 ### Python 依赖
 
 ```bash
-# 快速 OCR：商城、地图列表
-pip install rapidocr-onnxruntime
-
-# 认准那套：波次、层按钮、BOSS 名，必须装
+# OCR：波次、层按钮、BOSS 名、商城、地图列表，全部用这一套
 pip install paddleocr paddlepaddle
 
 # 数值计算、临时图、录制工具
@@ -339,7 +336,7 @@ A: 按顺序查：
 
 ### Q: OCR 识别失败？
 
-A: 手游的波次、层按钮、BOSS 名用 PaddleOCR，必须装 `paddleocr` 和 `paddlepaddle`；商城和地图列表用 `rapidocr-onnxruntime`。两个都装齐，再确认游戏画面清晰、无遮挡。
+A: 全项目统一用 PaddleOCR，必须装 `paddleocr` 和 `paddlepaddle`。装好后确认游戏画面清晰、无遮挡；第一次识别会加载模型，之后常驻进程一直待命。
 
 ### Q: 脚本运行时可以操作电脑吗？
 
@@ -353,28 +350,6 @@ A: 设置只在本次运行有效，程序不保存到文件。设备列表会�
 
 A: 任务运行期间在任意窗口按 `F12`，或点界面上的「■ 停止」。空闲时 `F12` 不响应，避免和其他软件的截图键冲突。
 
-### Q: 能一台电脑带多部手机吗？
-
-A: 当前版本一次只跑一部手机。多设备管理、Wi-Fi 重连、坐标分组在 `docs/后续计划-多设备与坐标录制.md` 里有规划，还没实施。
-
-## 文件与版本管理
-
-仓库里只放“换台电脑 clone 下来还能跑”的东西：
-
-- 源码：`src/`、`Cargo.toml`、`Cargo.lock`、`requirements.txt`
-- 配置：`config/mobile/`（含 `ui_coords.json` 和地图）
-- 长期使用的脚本：`tools/ocr_server.py`、坐标/角色动作录制工具、`tools/scrcpy-server`
-- 文档：`README.md`、`docs/`
-
-不提交：
-
-- 截图与临时图片：`*.png`、`*.jpg`、`*.bmp`、`temp_*`
-- 运行日志：`logs/`、`*.log`
-- 编译产物：`target/`
-- 个人笔记、`.claude/`
-- 本地证书和私钥
-
-以上都已写进 `.gitignore`。提交前看一下 `git status`。
 
 ## 免责声明
 

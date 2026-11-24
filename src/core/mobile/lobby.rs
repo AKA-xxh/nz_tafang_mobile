@@ -178,7 +178,7 @@ fn read_return_state(capture: &ScreenCapture) -> AppResult<(bool, bool)> {
 
     let (cx, cy, cw, ch) = CLASSIC_MODE_REGION;
     let classic = crop_image(&full, cx, cy, cw, ch)?;
-    let texts = crate::ocr::recognize_image_with(crate::ocr::OcrEngine::Paddle, &classic)?;
+    let texts = crate::ocr::recognize_image(&classic)?;
     let joined: String = texts.iter().map(|t| t.text.clone()).collect();
     log::debug!("关卡选择界面标志那块认到: '{}'", joined);
 

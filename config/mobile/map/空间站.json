@@ -127,21 +127,21 @@
       "map_x": 1396,
       "map_y": 570,
       "scrolls": [],
-      "place_delay": 10000
+      "place_delay": 13000
     },
     {
       "slot": 4,
       "map_x": 886,
       "map_y": 633,
       "scrolls": [],
-      "place_delay": 5000
+      "place_delay": 8000
     },
     {
       "slot": 4,
       "map_x": 1396,
       "map_y": 633,
       "scrolls": [],
-      "place_delay": 2000
+      "place_delay": 3000
     }
   ]
 },

@@ -119,7 +119,7 @@ pub fn level_buttons_visible(capture: &ScreenCapture) -> AppResult<bool> {
     let (x, y, width, height) = LEVEL_BUTTONS_REGION;
     let region = capture.capture_region(x, y, width, height)?;
 
-    let texts = crate::ocr::recognize_image_with(crate::ocr::OcrEngine::Paddle, &region)?;
+    let texts = crate::ocr::recognize_image(&region)?;
     let joined: String = texts.iter().map(|t| t.text.clone()).collect();
 
     let visible = has_level_label(&joined);

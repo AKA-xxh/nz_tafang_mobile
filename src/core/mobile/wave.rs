@@ -85,7 +85,7 @@ pub fn read_once(capture: &ScreenCapture, max_wave: u32) -> AppResult<Reading> {
     // 轻快那套会把"9/9"认成"83/9"（真踩过），直接导致最后一波不执行。
     // 商城那边认的是一大片字，用轻快那套快得多，所以两边分开用。
     let texts =
-        crate::ocr::recognize_image_with(crate::ocr::OcrEngine::Paddle, &region)?;
+        crate::ocr::recognize_image(&region)?;
     let joined: String = texts.iter().map(|t| t.text.clone()).collect();
 
     if joined.trim().is_empty() {
