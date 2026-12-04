@@ -442,7 +442,7 @@
   "upgrades": [
     {
       "slot": 2,
-      "times": 1
+      "times": 2
     }
   ],
   "buildings": [
@@ -495,10 +495,6 @@
   "upgrades": [
     {
       "slot": 1,
-      "times": 1
-    },
-    {
-      "slot": 2,
       "times": 1
     },
     {

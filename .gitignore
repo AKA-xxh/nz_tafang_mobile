@@ -20,6 +20,10 @@ temp_*.bmp
 /temp/
 tools/*.txt
 
+# README 用图
+!image/
+!image/*.png
+
 # IDE 配置
 .vscode/
 .idea/
