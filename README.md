@@ -65,7 +65,7 @@ pip install -r requirements.txt
 
 - 包内自带 Python、PaddleOCR/RapidOCR 依赖和识别模型，新电脑不需要装 Rust、Python，也不需要联网下模型
 - `adb.exe`、`scrcpy-server` 也已放在 `tools/` 里
-- 解压后约 800 MB，下载包约 300–400 MB（以 Release 页面显示为准）
+- 下载包约 265 MB，解压后约 870 MB
 - 只支持 Windows 10 / 11 64 位
 - **必须整个文件夹一起用**，不能只把 exe 拷出来
 - 手机端要求和个人环境一样：开 USB 调试、连电脑并授权
