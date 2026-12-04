@@ -93,6 +93,60 @@ const ONESHOT_PY: &str = "tools/ocr_script.py";
 /// 每起一次 Python 就会在屏幕上闪一个黑色命令行窗口。
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
+/// 找程序自带的工具文件
+///
+/// 绿色版双击运行时，工作目录不一定是程序所在目录（比如从快捷方式启动），
+/// 所以先按当前目录找，找不到再按 exe 所在目录找一遍。
+fn tool_path(rel: &str) -> std::path::PathBuf {
+    let direct = std::path::PathBuf::from(rel);
+    if direct.exists() {
+        return direct;
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let beside = dir.join(rel);
+            if beside.exists() {
+                return beside;
+            }
+        }
+    }
+    direct
+}
+
+/// 起 Python 的命令
+///
+/// 绿色版把解释器放在 exe 旁边的 `python/` 里，优先用它；
+/// 开发机上没有这个目录，就退回系统 PATH 里的 `python`。
+/// 同时把 PaddleOCR 的模型缓存指到随包的 `ocr_models/`，
+/// 这样新电脑第一次识别也不需要联网下载模型。
+fn python_command() -> Command {
+    let bundled = std::env::current_exe().ok().and_then(|exe| {
+        let p = exe.parent()?.join("python").join("python.exe");
+        p.is_file().then_some(p)
+    });
+
+    let mut command = match bundled {
+        Some(python) => Command::new(python),
+        None => Command::new("python"),
+    };
+
+    // 中文识别结果是按 UTF-8 回传的，别让 Windows 默认代码页搅局
+    command.env("PYTHONIOENCODING", "utf-8");
+
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            let cache = dir.join("ocr_models");
+            if cache.is_dir() {
+                command.env("PADDLE_PDX_CACHE_HOME", &cache);
+                // 模型已经在本地，跳过联网检查，断网也能秒起
+                command.env("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True");
+            }
+        }
+    }
+
+    command
+}
+
 // ============================================================
 // 对外接口
 // ============================================================
@@ -262,21 +316,24 @@ impl OcrService {
     /// 起不来（没装 Python、没装识别库、脚本被删了……）返回 None，
     /// 调用方会退回一次性方案。
     fn start(engine: OcrEngine) -> Option<OcrService> {
+        let server_exe = tool_path(SERVER_EXE);
+        let server_py = tool_path(SERVER_PY);
+
         let mut command = if matches!(engine, OcrEngine::PaddleRec | OcrEngine::Paddle) {
             // PaddleOCR 只识别那套只有 Python 脚本这一份：
             // 打包好的 exe 里装的是轻快那套，命令行参数它不认，所以直接走脚本
-            if !std::path::Path::new(SERVER_PY).exists() {
+            if !server_py.exists() {
                 log::warn!("手游要走 PaddleOCR，但没找到 {}", SERVER_PY);
                 return None;
             }
-            let mut c = Command::new("python");
-            c.arg(SERVER_PY).arg(engine.arg());
+            let mut c = python_command();
+            c.arg(&server_py).arg(engine.arg());
             c
-        } else if std::path::Path::new(SERVER_EXE).exists() {
-            Command::new(SERVER_EXE)
-        } else if std::path::Path::new(SERVER_PY).exists() {
-            let mut c = Command::new("python");
-            c.arg(SERVER_PY).arg(engine.arg());
+        } else if server_exe.exists() {
+            Command::new(server_exe)
+        } else if server_py.exists() {
+            let mut c = python_command();
+            c.arg(&server_py).arg(engine.arg());
             c
         } else {
             log::warn!("没找到 {} 或 {}，识别只能用老办法", SERVER_EXE, SERVER_PY);
@@ -416,14 +473,17 @@ impl OcrService {
 
 /// 起一个一次性进程认一张图
 fn oneshot_recognize(image_path: &str) -> AppResult<Vec<OcrText>> {
-    let output = if std::path::Path::new(ONESHOT_EXE).exists() {
-        Command::new(ONESHOT_EXE)
+    let oneshot_exe = tool_path(ONESHOT_EXE);
+    let oneshot_py = tool_path(ONESHOT_PY);
+
+    let output = if oneshot_exe.exists() {
+        Command::new(oneshot_exe)
             .arg(image_path)
             .creation_flags(CREATE_NO_WINDOW)
             .output()
-    } else if std::path::Path::new(ONESHOT_PY).exists() {
-        Command::new("python")
-            .arg(ONESHOT_PY)
+    } else if oneshot_py.exists() {
+        python_command()
+            .arg(oneshot_py)
             .arg(image_path)
             .creation_flags(CREATE_NO_WINDOW)
             .output()

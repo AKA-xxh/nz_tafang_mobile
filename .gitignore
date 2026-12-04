@@ -1,5 +1,7 @@
 # Rust 编译产物
 /target/
+# 绿色版打包产物（体积大，只发 Release）
+/dist/
 **/*.rs.bk
 
 # Python 缓存
