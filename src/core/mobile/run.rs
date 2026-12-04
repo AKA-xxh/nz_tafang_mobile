@@ -35,9 +35,9 @@ use std::time::Instant;
 
 /// 波次轮询间隔（毫秒）
 ///
-/// 端游那边每次看波次要按一下 Tab 开面板，所以隔 4~8 秒才看一次；
-/// 手游波次一直写在屏幕上，读一下就行，可以看得勤快点。
-const WAVE_POLL_INTERVAL_MS: u64 = 2000;
+/// 每读一次要截一张图（Wi-Fi 下约 1 秒），所以 1 秒的间隔实际是
+/// "截完歇 1 秒再看"；再短的话截图会占满链路，反而更慢。
+const WAVE_POLL_INTERVAL_MS: u64 = 1000;
 
 /// 同一个波次持续多久算卡住
 ///
@@ -214,12 +214,50 @@ fn run_wave_loop(
         crate::config::checkpoint()?;
 
         match wave::read_once(capture, config.final_wave)? {
-            wave::Reading::Wave(current) => {
+            wave::Reading::Wave(mut current) => {
                 // 这一眼看清了，三个"没看清"的计时都归零
                 no_wave_since = Instant::now();
                 blind_log_at = Instant::now();
                 unclear_since = Instant::now();
                 unclear_log_at = Instant::now();
+
+                // 正常情况下波次只会 +1。读到跳波或者倒退，先别执行，
+                // 用完整版 Paddle 再确认一次，避免把 2 认成 7 就直接跑第 7 波。
+                let suspicious = match last_wave {
+                    Some(prev) => current != prev && current != prev + 1,
+                    None => current > 1,
+                };
+
+                if suspicious {
+                    log::warn!(
+                        "波次读到 {}，和上一波（{}）对不上，再确认一次",
+                        current,
+                        last_wave
+                            .map(|p| p.to_string())
+                            .unwrap_or_else(|| "无".to_string())
+                    );
+
+                    match wave::read_once(capture, config.final_wave)? {
+                        wave::Reading::Wave(confirmed) => {
+                            if confirmed != current {
+                                log::warn!(
+                                    "重新确认后是第 {} 波（刚才读到 {}），按 {} 处理",
+                                    confirmed,
+                                    current,
+                                    confirmed
+                                );
+                            } else {
+                                log::warn!("重新确认仍是第 {} 波，按 {} 处理", current, current);
+                            }
+                            current = confirmed;
+                        }
+                        other => {
+                            log::warn!("重新确认没看清（{:?}），这一眼先不执行", other);
+                            sleep_ms(1000);
+                            continue;
+                        }
+                    }
+                }
 
                 // 还是上一波：看看这样持续多久了
                 if Some(current) == last_wave {

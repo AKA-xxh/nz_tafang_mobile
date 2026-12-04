@@ -117,6 +117,8 @@ pub struct AdbInput {
     /// 触控坐标空间（纯控制模式下就是手机屏幕尺寸）
     touch_w: i32,
     touch_h: i32,
+    /// 是不是 Wi-Fi 设备（`IP:端口`），Wi-Fi 下拖动的收尾要更稳
+    wifi: bool,
     base_delay_ms: u64,
     cursor: Mutex<(i32, i32)>,
     left_down: Mutex<bool>,
@@ -132,7 +134,12 @@ impl AdbInput {
             .ok_or_else(|| AppError::InputSimulationFailed {
                 reason: "ADB 控制只用于手游，但当前找不到设备号".to_string(),
             })?;
-        Self::connect(&serial, wm.get_client_width(), wm.get_client_height(), base_delay_ms)
+        Self::connect(
+            &serial,
+            wm.get_client_width(),
+            wm.get_client_height(),
+            base_delay_ms,
+        )
     }
 
     pub fn connect(
@@ -224,6 +231,7 @@ impl AdbInput {
             client_h,
             touch_w,
             touch_h,
+            wifi: serial.contains(':'),
             base_delay_ms,
             cursor: Mutex::new((0, 0)),
             left_down: Mutex::new(false),
@@ -658,6 +666,10 @@ impl InputProvider for AdbInput {
         steps: u32,
         step_delay_ms: u64,
     ) -> AppResult<()> {
+        // 拖之前先等当前截图结束，拖动期间独占截图：
+        // Wi-Fi 下整屏截图很占链路，和拖动撞在一起就会偶尔滑不准。
+        let _capture_guard = self.frames.lock_captures();
+
         // 拖动两端用四舍五入，和 QtScrcpy（QPointF::toPoint）一致
         let (sx, sy) = self.to_device_round(start_x, start_y);
         let (ex, ey) = self.to_device_round(end_x, end_y);
@@ -718,10 +730,36 @@ impl InputProvider for AdbInput {
             BUTTON_PRIMARY,
         )?;
 
-        // 最后一步之后再停 100ms 抬手，也和录制工具同拍
+        // 最后一步之后再停一会儿抬手
         let last_move_at =
             t0 + Duration::from_millis(DOWN_HOLD_MS) + step_delay * (steps - 1);
-        sleep_until(last_move_at + Duration::from_millis(UP_HOLD_MS));
+
+        if self.wifi {
+            // Wi-Fi 的事件到达时间会抖：在终点多停一会儿，并反复把终点位置再发几遍。
+            // 这样即使末尾几个包被网络挤成一团，游戏收到的也是"手指已经在终点停住"，
+            // 不会把松手前的突发移动当成甩动，滚动距离就不会偶尔多一些。
+            const WIFI_REPEAT_MS: u64 = 60;
+            const WIFI_REPEAT_COUNT: u64 = 5;
+            const WIFI_UP_HOLD_MS: u64 = 300;
+
+            for i in 0..WIFI_REPEAT_COUNT {
+                sleep_until(last_move_at + Duration::from_millis(WIFI_REPEAT_MS * i));
+                self.ctrl.inject_touch_with_buttons(
+                    ACTION_MOVE,
+                    TOUCH_DRAG,
+                    ex,
+                    ey,
+                    0.0,
+                    0,
+                    BUTTON_PRIMARY,
+                )?;
+            }
+
+            sleep_until(last_move_at + Duration::from_millis(WIFI_UP_HOLD_MS));
+        } else {
+            // USB 下网络稳定，保持和录制工具完全同拍
+            sleep_until(last_move_at + Duration::from_millis(UP_HOLD_MS));
+        }
 
         self.ctrl.inject_touch_with_buttons(
             ACTION_UP,

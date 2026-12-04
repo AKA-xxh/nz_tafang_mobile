@@ -107,7 +107,7 @@ pub fn switch_level(ui: &MobileUi, level: u32) -> AppResult<()> {
 const LEVEL_BUTTONS_REGION: (i32, i32, i32, i32) = (100, 430, 115, 125);
 
 /// 两次识别之间隔多久
-const LEVEL_POLL_INTERVAL_MS: u64 = 2000;
+const LEVEL_POLL_INTERVAL_MS: u64 = 1000;
 
 /// 盯按钮最多盯多久（秒）
 ///
@@ -119,8 +119,32 @@ pub fn level_buttons_visible(capture: &ScreenCapture) -> AppResult<bool> {
     let (x, y, width, height) = LEVEL_BUTTONS_REGION;
     let region = capture.capture_region(x, y, width, height)?;
 
-    let texts = crate::ocr::recognize_image(&region)?;
-    let joined: String = texts.iter().map(|t| t.text.clone()).collect();
+    // 「1层」「2层」是上下两行。只识别模型一次会把整块当成一行，
+    // 有可能只读到其中一个；切成上下两半分别认，仍然只截一次图。
+    let half = height / 2;
+    let top = image::imageops::crop_imm(
+        &region,
+        0,
+        0,
+        width as u32,
+        half as u32,
+    )
+    .to_image();
+    let bottom = image::imageops::crop_imm(
+        &region,
+        0,
+        half as u32,
+        width as u32,
+        (height - half) as u32,
+    )
+    .to_image();
+
+    let mut joined = String::new();
+    for crop in [top, bottom] {
+        let texts =
+            crate::ocr::recognize_image_with(crate::ocr::OcrEngine::PaddleRec, &crop)?;
+        joined.extend(texts.iter().map(|t| t.text.clone()));
+    }
 
     let visible = has_level_label(&joined);
     log::debug!(

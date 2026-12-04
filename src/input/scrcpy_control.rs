@@ -44,9 +44,6 @@ pub struct ScrcpyControl {
     adb: String,
     serial: String,
     scid: String,
-    /// 手机屏幕尺寸（日志用）
-    device_w: i32,
-    device_h: i32,
     /// 触摸坐标空间（纯控制模式下就是手机屏幕尺寸）
     touch_w: i32,
     touch_h: i32,
@@ -136,14 +133,12 @@ impl ScrcpyControl {
             }
         })?;
 
-        let mut control = ScrcpyControl {
+        let control = ScrcpyControl {
             socket: Mutex::new(None),
             child: Mutex::new(Some(child)),
             adb: adb.to_string(),
             serial: serial.to_string(),
             scid: scid.clone(),
-            device_w,
-            device_h,
             touch_w: device_w,
             touch_h: device_h,
         };
@@ -217,19 +212,6 @@ impl ScrcpyControl {
         msg.extend_from_slice(&buttons.to_be_bytes());
 
         self.write(&msg)
-    }
-
-    /// 二指捏合/张开
-    ///
-    /// 坐标和半径是 0~1 的相对值，按触控坐标空间换算。
-    pub fn pinch(
-        &self,
-        center_x: f32,
-        center_y: f32,
-        start_radius: f32,
-        end_radius: f32,
-    ) -> AppResult<()> {
-        self.pinch_for(center_x, center_y, start_radius, end_radius, 300)
     }
 
     /// 按指定总时长做一次二指捏合/张开
@@ -429,9 +411,9 @@ mod tests {
         )
         .expect("连接控制通道");
 
-        ctrl.pinch(0.5, 0.5, 0.012, 0.05).expect("放大");
+        ctrl.pinch_for(0.5, 0.5, 0.012, 0.05, 300).expect("放大");
         thread::sleep(Duration::from_millis(500));
-        ctrl.pinch(0.5, 0.5, 0.05, 0.012).expect("缩回");
+        ctrl.pinch_for(0.5, 0.5, 0.05, 0.012, 300).expect("缩回");
         thread::sleep(Duration::from_millis(500));
     }
 }

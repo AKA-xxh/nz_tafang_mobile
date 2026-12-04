@@ -211,34 +211,4 @@ impl CharacterAction {
         Ok(())
     }
 
-    /// 运行测试
-    pub fn run_test(&self) -> Result<(), AppError> {
-        println!("\n===== 角色动作测试 =====\n");
-
-        let test_actions = vec![
-            ActionConfig {
-                key: "w".to_string(),
-                duration: Some(3000),
-                count: None,
-                delay: None,
-            },
-            ActionConfig {
-                key: "space".to_string(),
-                duration: None,
-                count: Some(2),
-                delay: Some(1000),
-            },
-        ];
-
-        println!("测试动作序列：");
-        for action in &test_actions {
-            println!("  - {} (duration: {:?}, count: {:?}, delay: {:?})", action.key, action.duration, action.count, action.delay);
-        }
-        println!();
-
-        self.execute_actions(&test_actions)?;
-
-        println!("\n===== 角色动作测试完成 =====\n");
-        Ok(())
-    }
 }

@@ -701,7 +701,7 @@
   "upgrades": [
     {
       "slot": 4,
-      "times": 1
+      "times": 2
     }
   ],
   "buildings": [
@@ -820,6 +820,78 @@
       "slot": 1,
       "map_x": 1712,
       "map_y": 468,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1075,
+      "map_y": 119,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1141,
+      "map_y": 118,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1204,
+      "map_y": 120,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1077,
+      "map_y": 184,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1141,
+      "map_y": 183,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1205,
+      "map_y": 182,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1077,
+      "map_y": 248,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1142,
+      "map_y": 249,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1204,
+      "map_y": 248,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1077,
+      "map_y": 312,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1142,
+      "map_y": 312,
+      "scrolls": []
+    },
+    {
+      "slot": 4,
+      "map_x": 1204,
+      "map_y": 310,
       "scrolls": []
     }
   ]
@@ -1128,68 +1200,124 @@
     "deploy_interval_ms": 5000,
     "check_interval_ms": 5000,
     "buildings": [
-      {
-        "slot": 2,
-        "map_x": 1458,
-        "map_y": 364,
-        "scrolls": [
+    {
+      "slot": 2,
+      "map_x": 1455,
+      "map_y": 364,
+      "scrolls": [
           {
             "direction": "down_half",
             "times": 1
           }
         ],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1460,
-        "map_y": 493,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1455,
-        "map_y": 615,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1329,
-        "map_y": 618,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1329,
-        "map_y": 490,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1326,
-        "map_y": 364,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1204,
-        "map_y": 424,
-        "scrolls": [],
-        "double_click": true
-      },
-      {
-        "slot": 2,
-        "map_x": 1206,
-        "map_y": 553,
-        "scrolls": [],
-        "double_click": true
-      }
-    ]
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1459,
+      "map_y": 493,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1457,
+      "map_y": 619,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1330,
+      "map_y": 366,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1331,
+      "map_y": 493,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1332,
+      "map_y": 620,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1202,
+      "map_y": 430,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1206,
+      "map_y": 555,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1076,
+      "map_y": 429,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 1078,
+      "map_y": 556,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 953,
+      "map_y": 366,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 949,
+      "map_y": 490,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 950,
+      "map_y": 616,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 825,
+      "map_y": 367,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 823,
+      "map_y": 491,
+      "scrolls": [],
+      "double_click": true
+    },
+    {
+      "slot": 2,
+      "map_x": 823,
+      "map_y": 619,
+      "scrolls": [],
+      "double_click": true
+    }
+  ]
   }
 }
   ]

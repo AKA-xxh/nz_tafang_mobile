@@ -41,8 +41,4 @@ impl WindowManager {
         self.client_h
     }
 
-    /// 这个项目永远只操作手机
-    pub fn is_mobile(&self) -> bool {
-        true
-    }
 }

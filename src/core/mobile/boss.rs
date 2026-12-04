@@ -42,7 +42,7 @@ pub fn is_on_screen(capture: &ScreenCapture, boss_name: &str) -> AppResult<bool>
     let (x, y, width, height) = BOSS_NAME_REGION;
     let region = capture.capture_region(x, y, width, height)?;
 
-    let texts = crate::ocr::recognize_image(&region)?;
+    let texts = crate::ocr::recognize_image_with(crate::ocr::OcrEngine::PaddleRec, &region)?;
     let joined: String = texts.iter().map(|t| t.text.clone()).collect();
 
     if find_boss(&joined, boss_name) {

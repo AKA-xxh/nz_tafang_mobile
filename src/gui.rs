@@ -84,13 +84,28 @@ const IDLE_REPAINT_INTERVAL: std::time::Duration = std::time::Duration::from_mil
 /// 设备号的默认值（只有扫不到设备时才会用到）
 const DEFAULT_MOBILE_DEVICE_ID: &str = "381QYFD4225M8";
 
-/// 一次 Wi-Fi 操作（界面点按钮后丢给后台线程做）
+/// 手机显示模式
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DisplayMode {
+    /// 手机原来的分辨率和密度
+    Original,
+    /// 录制用的 2400×1080 / 450dpi（竖屏自然方向）
+    Standard,
+    /// 快速识别用的 1600×720 / 300dpi（竖屏自然方向）
+    Fast,
+}
+
+/// 一次 Wi-Fi/显示操作（界面点按钮后丢给后台线程做）
 #[derive(Clone, Debug)]
 pub enum WifiRequest {
     /// USB 连着的时候：读 IP → tcpip → connect
     Enable { serial: String, port: u16 },
     Connect { addr: String },
     Disconnect { addr: String },
+    /// 恢复手机原来的分辨率和密度
+    ResetDisplay { serial: String },
+    /// 切换显示模式（Standard / Fast）
+    SetDisplay { serial: String, fast: bool },
 }
 
 /// 应用状态
@@ -116,6 +131,8 @@ pub struct AppState {
     pub wifi_busy: bool,
     /// 界面点了按钮后交给后台线程的任务
     pub wifi_request: Option<WifiRequest>,
+    /// 当前选择的手机显示模式（选中后立即生效）
+    pub display_mode: DisplayMode,
 
     // 任务配置
     pub run_mode: RunMode,
@@ -183,6 +200,7 @@ impl AppState {
             wifi_status: None,
             wifi_busy: false,
             wifi_request: None,
+            display_mode: DisplayMode::Original,
 
             run_mode: RunMode::SingleMap,
             selected_map: available_maps.first().cloned().unwrap_or_default(),
@@ -233,22 +251,6 @@ impl AppState {
     }
 
     /// 重新扫一遍地图目录
-    pub fn rescan_maps(&mut self) {
-        self.available_maps = Self::scan_maps();
-        self.selected_map = self.available_maps.first().cloned().unwrap_or_default();
-
-        self.multi_maps.clear();
-        self.plan_preview.clear();
-        self.preview_key.clear();
-        self.trap_hint.clear();
-        self.trap_hint_key.clear();
-
-        log::info!(
-            "地图清单重新扫过：{} 张",
-            self.available_maps.len()
-        );
-    }
-
     /// 添加日志
     pub fn add_log(&mut self, msg: String) {
         let now = chrono::Local::now();
@@ -652,6 +654,16 @@ fn start_wifi_request(state: Arc<Mutex<AppState>>, request: WifiRequest) {
                     .map(|_| format!("已断开 {}", addr)),
                 None,
             ),
+            WifiRequest::ResetDisplay { serial } => (
+                crate::input::adb_devices::reset_display(&serial)
+                    .map(|_| "已恢复手机原来的分辨率和密度".to_string()),
+                None,
+            ),
+            WifiRequest::SetDisplay { serial, fast } => (
+                crate::input::adb_devices::ensure_recording_display(&serial, fast)
+                    .map(|adjust| format!("显示已切换：{}", adjust.after)),
+                None,
+            ),
         };
 
         let devices = crate::input::adb_devices::list_devices();
@@ -662,7 +674,7 @@ fn start_wifi_request(state: Arc<Mutex<AppState>>, request: WifiRequest) {
             match result {
                 Ok(message) => {
                     s.wifi_status = Some((true, message.clone()));
-                    s.add_log(format!("Wi-Fi：{}", message));
+                    s.add_log(format!("连接/显示：{}", message));
 
                     if let Some(addr) = address {
                         s.device_id = addr.clone();
@@ -673,7 +685,7 @@ fn start_wifi_request(state: Arc<Mutex<AppState>>, request: WifiRequest) {
                 }
                 Err(e) => {
                     s.wifi_status = Some((false, e.clone()));
-                    s.add_log(format!("Wi-Fi 失败：{}", e));
+                    s.add_log(format!("连接/显示失败：{}", e));
                 }
             }
 
@@ -1366,9 +1378,9 @@ fn draw_device_config(ui: &mut egui::Ui, state: &mut AppState) {
             }
 
             let title = if state.wifi_busy {
-                "Wi-Fi 连接（处理中…）"
+                "Wi-Fi / 显示（处理中…）"
             } else {
-                "Wi-Fi 连接"
+                "Wi-Fi / 显示"
             };
 
             egui::CollapsingHeader::new(title)
@@ -1462,6 +1474,67 @@ fn draw_device_config(ui: &mut egui::Ui, state: &mut AppState) {
                             );
                         }
                     }
+
+                    ui.label(
+                        egui::RichText::new("显示（选中后立即生效，不是点开始才改）")
+                            .weak()
+                            .small(),
+                    );
+
+                    let busy = state.wifi_busy;
+                    let serial = state.device_id.trim().to_string();
+                    let enabled = !busy && !serial.is_empty();
+                    let mut mode = state.display_mode;
+
+                    ui.add_enabled_ui(enabled, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.radio_value(&mut mode, DisplayMode::Original, "手机原样");
+                            ui.radio_value(
+                                &mut mode,
+                                DisplayMode::Standard,
+                                "标准 2400×1080",
+                            );
+                            ui.radio_value(&mut mode, DisplayMode::Fast, "快速 1600×720");
+                        });
+                    });
+
+                    if mode != state.display_mode {
+                        state.display_mode = mode;
+                        if !serial.is_empty() {
+                            state.wifi_request = Some(match mode {
+                                DisplayMode::Original => {
+                                    WifiRequest::ResetDisplay { serial: serial.clone() }
+                                }
+                                DisplayMode::Standard => WifiRequest::SetDisplay {
+                                    serial: serial.clone(),
+                                    fast: false,
+                                },
+                                DisplayMode::Fast => WifiRequest::SetDisplay {
+                                    serial: serial.clone(),
+                                    fast: true,
+                                },
+                            });
+                        }
+                    }
+
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add_enabled(enabled, egui::Button::new("恢复原显示"))
+                            .clicked()
+                        {
+                            state.display_mode = DisplayMode::Original;
+                            state.wifi_request =
+                                Some(WifiRequest::ResetDisplay { serial });
+                        }
+
+                        ui.label(
+                            egui::RichText::new(
+                                "快速模式截图约减半、锁屏保持正常；断线用 tools/restore_display.py 恢复",
+                            )
+                            .weak()
+                            .small(),
+                        );
+                    });
                 });
         }
 

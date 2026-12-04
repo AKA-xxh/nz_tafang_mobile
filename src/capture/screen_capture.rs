@@ -89,12 +89,4 @@ impl ScreenCapture {
         .to_image())
     }
 
-    /// 截图并保存（排查用）
-    pub fn capture_to_file(&self, path: &str) -> AppResult<()> {
-        let image = self.capture_full_client()?;
-        image.save(path).map_err(|e| AppError::CaptureFailed {
-            reason: format!("保存截图失败: {}", e),
-        })?;
-        Ok(())
-    }
 }

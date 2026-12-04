@@ -479,39 +479,39 @@
   "buildings": [
     {
       "slot": 2,
-      "map_x": 1061,
-      "map_y": 83,
+      "map_x": 354,
+      "map_y": 381,
       "scrolls": [],
       "finish": true
     },
     {
       "slot": 2,
-      "map_x": 1287,
-      "map_y": 82,
-      "scrolls": []
-    },
-    {
-      "slot": 2,
-      "map_x": 1063,
-      "map_y": 230,
-      "scrolls": []
-    },
-    {
-      "slot": 2,
-      "map_x": 1287,
-      "map_y": 233,
-      "scrolls": []
-    },
-    {
-      "slot": 2,
       "map_x": 350,
-      "map_y": 382,
+      "map_y": 532,
       "scrolls": []
     },
     {
       "slot": 2,
-      "map_x": 349,
-      "map_y": 533,
+      "map_x": 1064,
+      "map_y": 83,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1288,
+      "map_y": 83,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1062,
+      "map_y": 197,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1286,
+      "map_y": 218,
       "scrolls": []
     },
     {

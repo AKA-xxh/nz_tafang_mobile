@@ -266,8 +266,14 @@ pub fn run(params: &AutomationParams, progress: &dyn Progress) -> AppResult<RunS
 
     progress.on_plan_ready(total_games, &params.map_labels());
 
-    // 全项目统一用 PaddleOCR；提前把常驻进程和模型准备好
-    crate::ocr::prewarm();
+    // 手游两套识别：Paddle 认准（波次/层按钮），Rapid 认快（商城/地图列表）
+    for engine in [
+        crate::ocr::OcrEngine::Paddle,
+        crate::ocr::OcrEngine::PaddleRec,
+        crate::ocr::OcrEngine::Rapid,
+    ] {
+        crate::ocr::prewarm(engine);
+    }
 
     let wm = WindowManager::virtual_mobile(params.device_id.trim(), 1904, 857);
     let sim = input::create_adb_input(wm.clone(), 100)?;
