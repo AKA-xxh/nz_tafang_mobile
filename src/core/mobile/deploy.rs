@@ -148,6 +148,14 @@ fn has_nothing_to_place(wave: &MobileWave) -> bool {
     wave.buildings.is_empty() && wave.dismantles.is_empty()
 }
 
+/// 从本波已有的陷阱格里挑一个不是 `target` 的
+///
+/// 升级后重选陷阱要用它：先点另一张卡，把选中状态确定地移走，
+/// 再点回目标卡。只有一个陷阱格时返回 None，调用方会退回到 1/2 格。
+fn alternate_trap_slot(slots: &[u32], target: u32) -> Option<u32> {
+    slots.iter().copied().find(|slot| *slot != target)
+}
+
 /// 放置器：一局里一直用它，因为它记着"地图现在滚到哪儿了"
 pub struct Deployer {
     ui: MobileUi,
@@ -160,6 +168,14 @@ pub struct Deployer {
     /// 既白费时间，那多余的一下还可能落在别的东西上。
     /// 端游也是这个道理（同一个陷阱不重复按数字键）。
     held_slot: Option<u32>,
+    /// 这一波刚升级过哪一格
+    ///
+    /// 升级长按之后，游戏会不会把那张卡保持选中，和长按次数、当前状态都有关系。
+    /// 不能在这里猜：猜错就会多点一下，把选中状态又关掉。
+    /// 真要放这一格时，用「先点另一张卡、再点回来」强制选中。
+    upgraded_slot: Option<u32>,
+    /// 本波配置里实际存在的陷阱格（1~4），给上面的重新选中用
+    trap_slots: Vec<u32>,
 }
 
 impl Deployer {
@@ -170,6 +186,8 @@ impl Deployer {
             capture,
             scroll: 0,
             held_slot: None,
+            upgraded_slot: None,
+            trap_slots: Vec::new(),
         }
     }
 
@@ -191,6 +209,13 @@ impl Deployer {
             wave.upgrades.len(),
             wave.clear_traps.len()
         );
+
+        // 本波陷阱栏里实际有哪些卡，升级后重新选中时要用。
+        // 每一波重新取一次：多地图/换配置之后不能沿用上一波的列表。
+        self.trap_slots = config.traps.iter().map(|t| t.slot).collect();
+        self.trap_slots.sort_unstable();
+        self.trap_slots.dedup();
+        self.upgraded_slot = None;
 
         // 1. 切上下层
         if let Some(level) = wave.switch_level {
@@ -342,10 +367,10 @@ impl Deployer {
     /// 手游的升级是**长按陷阱栏那张卡片**，而且一次只能升一个：
     /// 端游能按住 4~7 同时升，手游这边游戏只认一个手指，做不到并发。
     ///
-    /// **长按这一步会把那格陷阱选中**（游戏就是这么设计的）。
-    /// 所以升完必须把"手里拿的"改成它——不记这一笔的话，
-    /// 后面放陷阱时以为手里还是原来那个、就不重新点了，
-    /// 结果啪嗒啪嗒放下去的全是刚升级的那个陷阱。
+    /// 长按之后游戏会自动选中这一格，但**选中状态不能信**：
+    /// 连续长按两次、或者上一次的选中状态还在时，再点同一张卡会把选中取消。
+    /// 所以升级只负责升级，不记「手里拿着它」；真要放这一格之前，
+    /// 再用 [`Deployer::select_trap_for_sure`] 强制选一次。
     fn upgrade(&mut self, upgrade: &MobileUpgrade) -> AppResult<()> {
         log::info!("升级第 {} 格陷阱（{} 次）", upgrade.slot, upgrade.times);
 
@@ -356,9 +381,33 @@ impl Deployer {
             place_sleep(UPGRADE_WAIT_MS);
         }
 
-        // 长按把这一格选中了，记下来，免得后面放错陷阱
-        self.held_slot = Some(upgrade.slot);
-        log::debug!("升级顺带选中了第 {} 格，记下来", upgrade.slot);
+        // 不猜游戏最后有没有选中它；放这一格时重新选，见 select_trap_for_sure
+        self.held_slot = None;
+        self.upgraded_slot = Some(upgrade.slot);
+        log::debug!("第 {} 格升级完成，安放前会重新确认选中", upgrade.slot);
+
+        Ok(())
+    }
+
+    /// 升级之后，强制把目标陷阱卡选上
+    ///
+    /// 直接点目标卡是不行的：如果游戏刚刚已经把它选上了，这一下会取消选中。
+    /// 所以先点另一张卡（把选中状态确定地移走），再点回目标卡。
+    /// 不管之前是选中还是没选中，走完这两下，目标卡一定是选中状态。
+    fn select_trap_for_sure(&mut self, target: u32) -> AppResult<()> {
+        let other = alternate_trap_slot(&self.trap_slots, target)
+            .unwrap_or_else(|| if target == 1 { 2 } else { 1 });
+
+        log::debug!(
+            "升级后重新选第 {} 格：先点第 {} 格，再点回第 {} 格",
+            target,
+            other,
+            target
+        );
+        self.ui.click(&format!("trap_slot_{}", other))?;
+        place_sleep(PLACE_WAIT_MS);
+        self.ui.click(&format!("trap_slot_{}", target))?;
+        place_sleep(PLACE_WAIT_MS);
 
         Ok(())
     }
@@ -529,7 +578,14 @@ impl Deployer {
 
         // 2. 拿陷阱：只有换成另一种才要点陷阱栏。
         //    连着放同一种的话，手里一直拿着，不必每放一个都点一次。
-        if self.held_slot != Some(building.slot) {
+        //
+        //    刚升级过的这一格是例外：升级长按可能已经把它选中，也可能没有。
+        //    直接点它会把「已选中」翻成「取消选中」，所以走确定性的两步选法。
+        if self.upgraded_slot == Some(building.slot) {
+            self.select_trap_for_sure(building.slot)?;
+            self.upgraded_slot = None;
+            self.held_slot = Some(building.slot);
+        } else if self.held_slot != Some(building.slot) {
             log::debug!(
                 "换陷阱：{} → 第 {} 格",
                 self.held_slot
@@ -540,6 +596,8 @@ impl Deployer {
             self.ui.click(&format!("trap_slot_{}", building.slot))?;
             place_sleep(PLACE_WAIT_MS);
             self.held_slot = Some(building.slot);
+            // 换成别的卡之后，之前升级留下的「待重选」标记就无效了
+            self.upgraded_slot = None;
         } else {
             log::debug!("手里还拿着第 {} 格陷阱，不用重新选", building.slot);
         }
@@ -763,6 +821,14 @@ mod tests {
             finish,
             note: None,
         }
+    }
+
+    /// 升级后重选要用的「另一张卡」
+    #[test]
+    fn test_alternate_trap_slot() {
+        assert_eq!(alternate_trap_slot(&[1, 2], 2), Some(1));
+        assert_eq!(alternate_trap_slot(&[2, 3], 2), Some(3));
+        assert_eq!(alternate_trap_slot(&[2], 2), None);
     }
 
     /// 没标 finish 的一波，末尾要统一点一下"跳过准备"
