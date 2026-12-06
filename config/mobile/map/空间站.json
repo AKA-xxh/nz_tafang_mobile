@@ -427,8 +427,28 @@
       "slot": 3,
       "times": 1
     }
+  ],  
+  "dismantles": [
+    {
+      "map_x": 1141,
+      "map_y": 769,
+      "scrolls": [
+      ]
+    }
   ],
   "buildings": [
+    {
+      "slot": 2,
+      "map_x": 1080,
+      "map_y": 767,
+      "scrolls": []
+    },
+    {
+      "slot": 2,
+      "map_x": 1202,
+      "map_y": 768,
+      "scrolls": []
+    },
     {
       "slot": 1,
       "map_x": 1713,
@@ -572,6 +592,7 @@
       "map_x": 549,
       "map_y": 420,
       "scrolls": [],
+      "place_delay": 3000,
       "double_click": true
     },
     {
@@ -579,6 +600,7 @@
       "map_x": 612,
       "map_y": 418,
       "scrolls": [],
+      "place_delay": 10000,
       "double_click": true
     },
     {

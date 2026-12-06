@@ -639,20 +639,20 @@
     },
     {
       "slot": 1,
-      "map_x": 1792,
-      "map_y": 590,
-      "scrolls": []
-    },
-    {
-      "slot": 4,
-      "map_x": 1269,
-      "map_y": 475,
-      "scrolls": [
+      "map_x": 1158,
+      "map_y": 592,
+      "scrolls": [        
         {
           "direction": "right",
           "times": 1
         }
       ]
+    },
+    {
+      "slot": 4,
+      "map_x": 1269,
+      "map_y": 475,
+      "scrolls": []
     },
     {
       "slot": 4,

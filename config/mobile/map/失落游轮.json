@@ -448,8 +448,8 @@
   "buildings": [
     {
       "slot": 2,
-      "map_x": 910,
-      "map_y": 204,
+      "map_x": 907,
+      "map_y": 203,
       "scrolls": [],
       "finish": true
     },
