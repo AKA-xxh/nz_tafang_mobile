@@ -11,11 +11,11 @@
 //!
 //! 两者的关系就一句：`客户区纵坐标 = 地图纵坐标 - 已经滚下去的距离`。
 
-use super::{shop, view, MobileUi};
+use super::{boss_side, shop, view, MobileUi};
 use crate::capture::screen_capture::ScreenCapture;
 use crate::core::mobile::config::{
-    MobileBuilding, MobileDeployLoop, MobileDismantle, MobileMapConfig, MobilePoint, MobileUpgrade,
-    MobileWave, ScrollStep,
+    BossSide, MobileBuilding, MobileDeployLoop, MobileDismantle, MobileMapConfig, MobilePoint,
+    MobileUpgrade, MobileWave, ScrollStep,
 };
 use crate::error::{AppError, AppResult};
 use crate::utils::sleep::sleep_ms;
@@ -156,6 +156,51 @@ fn alternate_trap_slot(slots: &[u32], target: u32) -> Option<u32> {
     slots.iter().copied().find(|slot| *slot != target)
 }
 
+/// 如果这一波配了左右两套方案，先判断 BOSS 出口，再选出实际要执行的那一套
+///
+/// 检测失败时按配置的兜底策略处理；默认是直接报错停下，不赌方向。
+fn resolve_variant(
+    wave: &MobileWave,
+    config: &MobileMapConfig,
+    capture: &ScreenCapture,
+) -> AppResult<Option<MobileWave>> {
+    let Some(variants) = &wave.variants else {
+        return Ok(None);
+    };
+
+    let side_config = config.boss_side.as_ref().ok_or_else(|| {
+        AppError::ConfigFormatError {
+            field: format!("{} 第 {} 波", config.map_name, wave.wave),
+            reason: "配置了左右两套方案，但地图根部没有写 boss_side".to_string(),
+        }
+    })?;
+
+    let side = boss_side::detect(capture, side_config)?;
+    let plan = match side {
+        BossSide::Left => &variants.left,
+        BossSide::Right => &variants.right,
+    };
+
+    if let Some(value) = plan.wave {
+        if value != wave.wave {
+            return Err(AppError::ConfigFormatError {
+                field: format!("{} 第 {} 波的 {} 方案", config.map_name, wave.wave, side.name()),
+                reason: format!("这里写的是第 {} 波，和外层对不上", value),
+            });
+        }
+    }
+
+    let mut effective = wave.clone();
+    effective.apply_variant(plan);
+    log::info!(
+        "第 {} 波：BOSS 从{}侧出口出现，使用{}侧方案",
+        wave.wave,
+        side.name(),
+        side.name()
+    );
+    Ok(Some(effective))
+}
+
 /// 放置器：一局里一直用它，因为它记着"地图现在滚到哪儿了"
 pub struct Deployer {
     ui: MobileUi,
@@ -202,6 +247,36 @@ impl Deployer {
     /// 比如升级必须排在放置前面（升的是上一波留下的塔），
     /// 清空必须在放置前面（不然刚放的就被清掉了）。
     pub fn run_wave(&mut self, wave: &MobileWave, config: &MobileMapConfig) -> AppResult<()> {
+        // 1. 切上下层、切出怪入口先用基础波次的公共设置
+        //
+        // 出口图标可能只在某一层可见，所以要先切到正确的层再检测；
+        // 否则第九波开始时还停在第 6 波切过去的二层，检测会找不到图标。
+        let base_level = wave.switch_level;
+        let base_entrance = wave.switch_entrance;
+        if let Some(level) = base_level {
+            view::switch_level(&self.ui, level)?;
+        }
+        if let Some(entrance) = &base_entrance {
+            self.switch_entrance(entrance)?;
+        }
+
+        // 2. 最后一波左右出口二选一：判断 BOSS 从哪边出来，再套用对应方案。
+        //    检测失败就整波停下，不能猜。
+        let resolved = resolve_variant(wave, config, &self.capture)?;
+        let wave = resolved.as_ref().unwrap_or(wave);
+
+        // 左右方案如果覆盖了切层/切入口，这里补做一次
+        if wave.switch_level != base_level {
+            if let Some(level) = wave.switch_level {
+                view::switch_level(&self.ui, level)?;
+            }
+        }
+        if wave.switch_entrance != base_entrance {
+            if let Some(entrance) = &wave.switch_entrance {
+                self.switch_entrance(entrance)?;
+            }
+        }
+
         log::info!(
             "===== 第 {} 波：{} 个建筑、{} 个升级、清空 {} 格 =====",
             wave.wave,
@@ -216,16 +291,6 @@ impl Deployer {
         self.trap_slots.sort_unstable();
         self.trap_slots.dedup();
         self.upgraded_slot = None;
-
-        // 1. 切上下层
-        if let Some(level) = wave.switch_level {
-            view::switch_level(&self.ui, level)?;
-        }
-
-        // 2. 切出怪入口
-        if let Some(entrance) = &wave.switch_entrance {
-            self.switch_entrance(entrance)?;
-        }
 
         // 3. 清空陷阱并重选
         if wave.clear_all || !wave.clear_traps.is_empty() || !wave.select_traps.is_empty() {
@@ -846,6 +911,7 @@ mod tests {
             buildings: vec![building(1, false), building(2, false)],
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
 
         assert!(needs_wave_end_skip(&wave));
@@ -868,6 +934,7 @@ mod tests {
             buildings: vec![building(1, false), building(2, true)],
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
 
         assert!(!needs_wave_end_skip(&wave));
@@ -890,6 +957,7 @@ mod tests {
             buildings: Vec::new(),
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
 
         assert!(has_nothing_to_place(&wave), "只升级的一波不该等准备倒计时");
@@ -910,6 +978,7 @@ mod tests {
             buildings: vec![building(1, false)],
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
         assert!(!has_nothing_to_place(&with_building));
 
@@ -929,6 +998,7 @@ mod tests {
             buildings: Vec::new(),
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
         assert!(!has_nothing_to_place(&with_dismantle));
     }
@@ -948,6 +1018,7 @@ mod tests {
             buildings: Vec::new(),
             deploy_loop: None,
             skip_boss_entrance: None,
+            variants: None,
         };
 
         assert!(needs_wave_end_skip(&wave));

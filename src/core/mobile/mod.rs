@@ -17,6 +17,7 @@
 //! 端游那套代码一行没动。底层能力（截图、发鼠标、认字）两边共用。
 
 pub mod boss;
+pub mod boss_side;
 pub mod config;
 pub mod deploy;
 pub mod lobby;

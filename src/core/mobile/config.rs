@@ -46,6 +46,10 @@ pub struct MobileMapConfig {
     /// 每一波往哪儿放什么
     #[serde(default)]
     pub waves: Vec<MobileWave>,
+
+    /// 最后一波 BOSS 从左侧还是右侧出口出现（只有需要二选一的地图才写）
+    #[serde(default)]
+    pub boss_side: Option<BossSideConfig>,
 }
 
 /// 商城里要选的一个陷阱
@@ -116,6 +120,192 @@ pub struct MobileWave {
     /// 最后一波无条件跳（和端游一样）；其它波次填 true 才跳。
     #[serde(default)]
     pub skip_boss_entrance: Option<bool>,
+
+    /// BOSS 左右随机出口的二选一方案
+    ///
+    /// 只有写了这个字段的波次才会先判断出口，再套用左边或右边的配置。
+    /// 检测参数在地图根部的 `boss_side` 里。
+    #[serde(default)]
+    pub variants: Option<BossSideVariants>,
+}
+
+impl MobileWave {
+    /// 把某一侧方案里写了的字段覆盖到这一波上
+    ///
+    /// 没写的字段保持原样；`variants` 自己会被清掉，避免运行时递归。
+    pub fn apply_variant(&mut self, plan: &MobileWaveOverride) {
+        if let Some(value) = plan.switch_level {
+            self.switch_level = Some(value);
+        }
+        if let Some(value) = plan.switch_entrance {
+            self.switch_entrance = Some(value);
+        }
+        if let Some(value) = &plan.clear_traps {
+            self.clear_traps = value.clone();
+        }
+        if let Some(value) = plan.clear_all {
+            self.clear_all = value;
+        }
+        if let Some(value) = &plan.select_traps {
+            self.select_traps = value.clone();
+        }
+        if let Some(value) = &plan.dismantles {
+            self.dismantles = value.clone();
+        }
+        if let Some(value) = &plan.upgrades {
+            self.upgrades = value.clone();
+        }
+        if let Some(value) = &plan.buildings {
+            self.buildings = value.clone();
+        }
+        if let Some(value) = &plan.deploy_loop {
+            self.deploy_loop = Some(value.clone());
+        }
+        if let Some(value) = plan.skip_boss_entrance {
+            self.skip_boss_entrance = Some(value);
+        }
+        self.variants = None;
+    }
+}
+
+/// 最后一波左右出口的两套方案
+#[derive(Debug, Clone, Deserialize)]
+pub struct BossSideVariants {
+    /// BOSS 从左边出口出现时用的方案
+    pub left: MobileWaveOverride,
+    /// BOSS 从右边出口出现时用的方案
+    pub right: MobileWaveOverride,
+}
+
+/// 覆盖某一波的部分字段
+///
+/// 用 `Option` 是为了区分「没写」和「写了空数组/0/false」：
+/// 没写的字段沿用基础波次，写了的字段才覆盖。
+#[derive(Debug, Clone, Deserialize, Default)]
+pub struct MobileWaveOverride {
+    /// 波次号（只用来校验，确认两套方案没抄错波）
+    #[serde(default)]
+    pub wave: Option<u32>,
+    #[serde(default)]
+    pub switch_level: Option<u32>,
+    #[serde(default)]
+    pub switch_entrance: Option<MobilePoint>,
+    #[serde(default)]
+    pub clear_traps: Option<Vec<u32>>,
+    #[serde(default)]
+    pub clear_all: Option<bool>,
+    #[serde(default)]
+    pub select_traps: Option<Vec<MobileTrapPick>>,
+    #[serde(default)]
+    pub dismantles: Option<Vec<MobileDismantle>>,
+    #[serde(default)]
+    pub upgrades: Option<Vec<MobileUpgrade>>,
+    #[serde(default)]
+    pub buildings: Option<Vec<MobileBuilding>>,
+    #[serde(default)]
+    pub deploy_loop: Option<MobileDeployLoop>,
+    #[serde(default)]
+    pub skip_boss_entrance: Option<bool>,
+}
+
+/// BOSS 出口检测参数
+#[derive(Debug, Clone, Deserialize)]
+pub struct BossSideConfig {
+    /// 开不开；写了 `variants` 就必须开
+    #[serde(default)]
+    pub enabled: bool,
+    /// 连续看几帧
+    #[serde(default = "default_boss_samples")]
+    pub samples: u32,
+    /// 每帧间隔（毫秒）
+    #[serde(default = "default_boss_interval")]
+    pub interval_ms: u64,
+    /// 红色色块面积下限
+    #[serde(default = "default_boss_min_area")]
+    pub min_area: u32,
+    /// 红色色块面积上限
+    #[serde(default = "default_boss_max_area")]
+    pub max_area: u32,
+    /// 色块长宽比下限
+    #[serde(default = "default_boss_min_aspect")]
+    pub min_aspect: f32,
+    /// 色块长宽比上限
+    #[serde(default = "default_boss_max_aspect")]
+    pub max_aspect: f32,
+    /// 只看画面上方多大比例，避开底部 HUD
+    #[serde(default = "default_boss_search_y")]
+    pub search_y_ratio: f32,
+    /// 赢的一侧至少是另一侧多少倍，避免模棱两可
+    #[serde(default = "default_boss_win_margin")]
+    pub win_margin: f32,
+    /// 检测不出来时怎么办
+    #[serde(default)]
+    pub fallback: BossSideFallback,
+    /// 测试用：强制走某一边，跳过检测
+    #[serde(default)]
+    pub force_side: Option<BossSide>,
+}
+
+/// BOSS 从哪一侧出口出现
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum BossSide {
+    Left,
+    Right,
+}
+
+impl BossSide {
+    pub fn name(self) -> &'static str {
+        match self {
+            BossSide::Left => "左",
+            BossSide::Right => "右",
+        }
+    }
+}
+
+/// 检测失败时的兜底策略
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum BossSideFallback {
+    /// 停下来，不赌
+    #[default]
+    Stop,
+    /// 强行按左边跑（不推荐）
+    Left,
+    /// 强行按右边跑（不推荐）
+    Right,
+}
+
+fn default_boss_samples() -> u32 {
+    3
+}
+
+fn default_boss_interval() -> u64 {
+    250
+}
+
+fn default_boss_min_area() -> u32 {
+    300
+}
+
+fn default_boss_max_area() -> u32 {
+    4000
+}
+
+fn default_boss_min_aspect() -> f32 {
+    0.5
+}
+
+fn default_boss_max_aspect() -> f32 {
+    2.0
+}
+
+fn default_boss_search_y() -> f32 {
+    0.7
+}
+
+fn default_boss_win_margin() -> f32 {
+    1.5
 }
 
 /// 后期部署：最后一波之后的持续补建
@@ -166,7 +356,7 @@ pub struct MobileDismantle {
 }
 
 /// 一个位置（客户区坐标）
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 pub struct MobilePoint {
     /// 横坐标
     pub x: i32,
@@ -314,6 +504,104 @@ impl MobileMapConfig {
                         reason: format!("层次只有 1 层和 2 层，现在是 {}", other),
                     })
                 }
+            }
+
+            if let Some(variants) = &wave.variants {
+                if self.boss_side.as_ref().map(|c| c.enabled) != Some(true) {
+                    return Err(AppError::ConfigFormatError {
+                        field: format!("{} 的 variants", where_),
+                        reason: "写了左右两套方案，但地图根部没有开启 boss_side 检测".to_string(),
+                    });
+                }
+
+                for (side, plan) in [("left", &variants.left), ("right", &variants.right)] {
+                    let side_where = format!("{} 的 {} 方案", where_, side);
+
+                    if let Some(w) = plan.wave {
+                        if w != wave.wave {
+                            return Err(AppError::ConfigFormatError {
+                                field: format!("{} 的 wave", side_where),
+                                reason: format!(
+                                    "这里写的是第 {} 波，但外层是第 {} 波",
+                                    w, wave.wave
+                                ),
+                            });
+                        }
+                    }
+
+                    match plan.switch_level {
+                        None | Some(0) | Some(1) | Some(2) => {}
+                        Some(other) => {
+                            return Err(AppError::ConfigFormatError {
+                                field: format!("{} 的 switch_level", side_where),
+                                reason: format!("层次只有 1 层和 2 层，现在是 {}", other),
+                            })
+                        }
+                    }
+
+                    if let Some(buildings) = &plan.buildings {
+                        for building in buildings {
+                            check_slot(building.slot, &side_where, "buildings 里")?;
+                        }
+                    }
+                    if let Some(upgrades) = &plan.upgrades {
+                        for upgrade in upgrades {
+                            check_slot(upgrade.slot, &side_where, "upgrades 里")?;
+                        }
+                    }
+                    if let Some(slots) = &plan.clear_traps {
+                        for slot in slots {
+                            check_slot(*slot, &side_where, "clear_traps 里")?;
+                        }
+                    }
+                    if let Some(loop_config) = &plan.deploy_loop {
+                        for building in &loop_config.buildings {
+                            check_slot(building.slot, &side_where, "deploy_loop 里")?;
+                        }
+                    }
+                }
+            }
+        }
+
+        if let Some(cfg) = &self.boss_side {
+            if cfg.samples == 0 {
+                return Err(AppError::ConfigFormatError {
+                    field: format!("{} 的 boss_side.samples", self.map_name),
+                    reason: "采样帧数不能是 0".to_string(),
+                });
+            }
+            if cfg.min_area == 0 || cfg.min_area > cfg.max_area {
+                return Err(AppError::ConfigFormatError {
+                    field: format!("{} 的 boss_side 面积范围", self.map_name),
+                    reason: format!(
+                        "min_area 必须大于 0 且不大于 max_area，现在是 {}..{}",
+                        cfg.min_area, cfg.max_area
+                    ),
+                });
+            }
+            if !(0.0 < cfg.search_y_ratio && cfg.search_y_ratio <= 1.0) {
+                return Err(AppError::ConfigFormatError {
+                    field: format!("{} 的 boss_side.search_y_ratio", self.map_name),
+                    reason: format!("必须在 0~1 之间，现在是 {}", cfg.search_y_ratio),
+                });
+            }
+            if cfg.min_aspect <= 0.0
+                || cfg.max_aspect <= 0.0
+                || cfg.min_aspect > cfg.max_aspect
+            {
+                return Err(AppError::ConfigFormatError {
+                    field: format!("{} 的 boss_side 长宽比范围", self.map_name),
+                    reason: format!(
+                        "min_aspect 必须大于 0 且不大于 max_aspect，现在是 {}..{}",
+                        cfg.min_aspect, cfg.max_aspect
+                    ),
+                });
+            }
+            if cfg.win_margin < 1.0 {
+                return Err(AppError::ConfigFormatError {
+                    field: format!("{} 的 boss_side.win_margin", self.map_name),
+                    reason: format!("至少是 1.0，现在是 {}", cfg.win_margin),
+                });
             }
         }
 
@@ -465,6 +753,61 @@ mod tests {
 
         let err = config.check().unwrap_err();
         assert!(format!("{}", err).contains("1~4"), "{}", err);
+    }
+
+    /// 左右出口的第九波：两套方案能读进来，并能覆盖公共字段
+    #[test]
+    fn test_boss_side_variants_parse_and_apply() {
+        let json = r#"{
+          "map_name":"测试图",
+          "final_wave":9,
+          "boss_side":{"enabled":true,"force_side":"left"},
+          "waves":[{
+            "wave":9,
+            "upgrades":[{"slot":1,"times":1}],
+            "variants":{
+              "left":{
+                "wave":9,
+                "buildings":[{"slot":2,"map_x":100,"map_y":200,"scrolls":[]}],
+                "deploy_loop":{"enabled":true,"buildings":[
+                  {"slot":2,"map_x":100,"map_y":200,"scrolls":[],"double_click":true}
+                ]}
+              },
+              "right":{
+                "wave":9,
+                "buildings":[{"slot":3,"map_x":300,"map_y":400,"scrolls":[]}]
+              }
+            }
+          }]
+        }"#;
+
+        let config: MobileMapConfig = serde_json::from_str(json).unwrap();
+        config.check().unwrap();
+
+        let wave = &config.waves[0];
+        let variants = wave.variants.as_ref().unwrap();
+        assert_eq!(config.boss_side.as_ref().unwrap().force_side, Some(BossSide::Left));
+
+        let mut effective = wave.clone();
+        effective.apply_variant(&variants.left);
+        assert_eq!(effective.buildings[0].slot, 2);
+        assert!(effective.deploy_loop.is_some());
+        assert_eq!(effective.upgrades[0].slot, 1, "外层升级要保留");
+        assert!(effective.variants.is_none(), "套用后不能再留分支，避免递归");
+    }
+
+    /// 蔷薇庄园的第九波左右分支要能通过完整校验
+    #[test]
+    fn test_real_rose_map_loads() {
+        let config = MobileMapConfig::load("config/mobile/map/蔷薇庄园.json")
+            .expect("蔷薇庄园配置读不进来");
+
+        assert_eq!(config.final_wave, 9);
+        let wave9 = config.waves.iter().find(|w| w.wave == 9).unwrap();
+        let variants = wave9.variants.as_ref().unwrap();
+        assert!(!variants.left.buildings.as_ref().unwrap().is_empty());
+        assert!(!variants.right.buildings.as_ref().unwrap().is_empty());
+        assert!(config.boss_side.as_ref().unwrap().enabled);
     }
 
     /// 仓库里那张真图要能读进来（防止手改配置时把格式写坏）
