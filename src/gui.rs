@@ -756,9 +756,10 @@ impl eframe::App for App {
 
 /// 从地图配置文件里读出"这张图要用到哪些陷阱"
 ///
-/// 两个来源，缺一不可：
+/// 三个来源，缺一不可：
 /// - 顶层的 `traps`：开局第一次进商城时要选的陷阱
 /// - 各波次里的 `select_traps`：打到中途一键清空后重新选的陷阱
+/// - 第九波 `variants.left/right` 里的 `select_traps`：左右方案各自的陷阱
 ///
 /// 按出场顺序去重，同一张陷阱出现几次只留一个。
 /// 文件读不了或格式不对就返回空——这只是给用户看的一行提示，
@@ -809,6 +810,15 @@ fn parse_map_traps(text: &str) -> Vec<String> {
     if let Some(waves) = json["waves"].as_array() {
         for wave in waves {
             collect_trap_names(&wave["select_traps"], &mut names);
+
+            // 最后一波如果写了左右出口两套方案，两边的 select_traps 都要算
+            if let Some(variants) = wave.get("variants") {
+                for side in ["left", "right"] {
+                    if let Some(plan) = variants.get(side) {
+                        collect_trap_names(&plan["select_traps"], &mut names);
+                    }
+                }
+            }
         }
     }
 
@@ -1961,6 +1971,34 @@ mod tests {
         let names = parse_map_traps(text);
 
         for wanted in ["净水大炮", "激光箭", "天启陷阱", "防空导弹"] {
+            assert!(
+                names.contains(&wanted.to_string()),
+                "「{}」没被收进来，实际收到的是 {:?}",
+                wanted,
+                names
+            );
+        }
+    }
+
+    /// 第九波左右方案里的 select_traps 也要出现在「本图所需陷阱」里
+    #[test]
+    fn test_map_traps_include_boss_side_variants() {
+        let text = r#"{
+            "map_name": "蔷薇庄园",
+            "traps": [
+                {"name": "净水大炮", "category": "地面"}
+            ],
+            "waves": [
+                {"wave": 8, "select_traps": [{"name": "自修复基地", "category": "地面"}]},
+                {"wave": 9, "variants": {
+                    "left": {"select_traps": [{"name": "天启陷阱", "category": "地面"}]},
+                    "right": {"select_traps": [{"name": "天网陷阱", "category": "墙壁"}]}
+                }}
+            ]
+        }"#;
+
+        let names = parse_map_traps(text);
+        for wanted in ["净水大炮", "自修复基地", "天启陷阱", "天网陷阱"] {
             assert!(
                 names.contains(&wanted.to_string()),
                 "「{}」没被收进来，实际收到的是 {:?}",
