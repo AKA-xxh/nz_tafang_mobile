@@ -778,6 +778,43 @@ impl Deployer {
     }
 }
 
+/// 按一下滚动方向，实际拖一次地图
+///
+/// 录制器要用它：录制时点「上滚/下滚」，手机画面必须和运行时一样地动，
+/// 不然录下来的坐标到了运行时会对不上。拖拽几何和延时都复用运行时这一套。
+pub fn drag_map_once(sim: &dyn crate::input::InputProvider, direction: &str) -> AppResult<()> {
+    let (sx, sy, ex, ey) = match direction {
+        "down" => (DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_FROM, DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_TO),
+        "up" => (DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_TO, DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_FROM),
+        "down_half" => (DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_FROM, DRAG_VERTICAL_X, DRAG_VERTICAL_HALF_TO),
+        "up_half" => (DRAG_VERTICAL_X, DRAG_VERTICAL_HALF_TO, DRAG_VERTICAL_X, DRAG_VERTICAL_FULL_FROM),
+        "left" => (DRAG_HORIZONTAL_LEFT, DRAG_HORIZONTAL_Y, DRAG_HORIZONTAL_RIGHT, DRAG_HORIZONTAL_Y),
+        "right" => (DRAG_HORIZONTAL_RIGHT, DRAG_HORIZONTAL_Y, DRAG_HORIZONTAL_LEFT, DRAG_HORIZONTAL_Y),
+        other => {
+            return Err(AppError::ConfigFormatError {
+                field: "scrolls.direction".to_string(),
+                reason: format!("不认识的滚动方向「{}」", other),
+            })
+        }
+    };
+
+    sim.drag_with_delay(sx, sy, ex, ey, DRAG_STEPS, DRAG_STEP_DELAY_MS)?;
+    place_sleep(PLACE_WAIT_MS);
+    Ok(())
+}
+
+/// 一种滚动方向大约让地图滚多少像素（只用于显示，不参与坐标计算）
+pub fn scroll_delta(direction: &str) -> Option<i32> {
+    match direction {
+        "down" => Some(SCROLL_PER_DRAG),
+        "up" => Some(-SCROLL_PER_DRAG),
+        "down_half" => Some(SCROLL_PER_DRAG / 2),
+        "up_half" => Some(-SCROLL_PER_DRAG / 2),
+        "left" | "right" => Some(0),
+        _ => None,
+    }
+}
+
 /// 按滚动记录算出拖完之后大概滚到哪儿了
 ///
 /// 这个数只用来报日志，不参与坐标计算。

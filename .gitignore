@@ -19,6 +19,7 @@ temp_*.jpg
 temp_*.bmp
 /temp/
 tools/*.txt
+*.json.bak
 
 # README 用图
 !image/

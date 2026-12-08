@@ -1257,7 +1257,7 @@ fn handle_stop_hotkey(state: &Mutex<AppState>) {
 }
 
 /// 设置中文字体
-fn setup_chinese_font(ctx: &egui::Context) {
+pub fn setup_chinese_font(ctx: &egui::Context) {
     // 尝试加载系统中文字体
     let font_paths = [
         "C:\\Windows\\Fonts\\msyh.ttc",   // 微软雅黑

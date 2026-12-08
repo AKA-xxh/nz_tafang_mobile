@@ -245,6 +245,14 @@ impl AdbInput {
         })
     }
 
+    /// 和输入层共用同一份截图来源
+    ///
+    /// 录制器要实时预览，但不能另外再开一路 screencap：
+    /// 两路会互相抢 ADB，而且拖动时输入层的截图锁也管不到另一路。
+    pub fn frame_source(&self) -> Arc<FrameSource> {
+        self.frames.clone()
+    }
+
     fn to_device(&self, x: i32, y: i32) -> (i32, i32) {
         // 用截断而不是四舍五入：四舍五入会往右挪 1 像素，小按钮会点空
         let dx = (x as f64 * self.touch_w as f64 / self.client_w as f64) as i32;

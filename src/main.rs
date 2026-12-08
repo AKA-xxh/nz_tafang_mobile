@@ -19,28 +19,7 @@
 // 这样调试时的 println! 和 panic 信息还能看见。
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod automation;
-mod config;
-mod error;
-mod gui_log;
-mod hotkey;
-mod ocr;
-mod utils;
-
-// 核心业务逻辑模块
-mod core;
-
-// 输入模拟模块
-mod input;
-
-// 屏幕截图模块
-mod capture;
-
-// 设备信息模块
-mod window;
-
-// GUI模块
-mod gui;
+use nz_td_mobile::{gui, gui_log};
 
 /// 程序入口
 ///

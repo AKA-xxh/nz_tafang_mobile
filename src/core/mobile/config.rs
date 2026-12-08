@@ -475,6 +475,11 @@ impl MobileMapConfig {
         Ok(config)
     }
 
+    /// 给录制器等外部入口用的完整校验
+    pub fn validate(&self) -> AppResult<()> {
+        self.check()
+    }
+
     /// 自查一遍，把明显配错的地方在开跑之前就说出来
     fn check(&self) -> AppResult<()> {
         for trap in &self.traps {
